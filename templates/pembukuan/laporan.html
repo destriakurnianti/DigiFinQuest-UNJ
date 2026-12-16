@@ -1,0 +1,48 @@
+{% extends "base.html" %}{% load rupiah %}
+{% block title %}Laporan{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>Laporan keuangan</h1>
+  <div class="btn-row">
+    <a class="btn sec kecil" href="?bulan={{ bulan_sebelum }}" aria-label="Bulan sebelumnya">‹</a>
+    <strong style="align-self:center">{{ bulan|date:"F Y" }}</strong>
+    <a class="btn sec kecil" href="?bulan={{ bulan_sesudah }}" aria-label="Bulan berikutnya">›</a>
+  </div>
+</div>
+
+{% include "includes/peringatan.html" %}
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Laba rugi</h2>
+    {% include "includes/laba_rugi.html" %}
+    <p class="small muted" style="margin-top:.75rem">Basis kas: pembelian bahan diakui saat dibayar. Jika stok menumpuk atau habis di bulan tertentu, laba bulanan bisa naik-turun tajam — bandingkan beberapa bulan sekaligus.</p>
+  </div>
+  <div>
+    <div class="card">
+      <h2>Arus kas</h2>
+      <div class="table-wrap"><table>
+        <tr><td>Kas masuk</td><td class="r num pos">{{ lr.kas_masuk|rupiah }}</td></tr>
+        <tr class="indent"><td class="muted">termasuk modal/pinjaman</td><td class="r num muted">{{ lr.per_kelompok.MODAL_PINJAMAN|default:0|rupiah }}</td></tr>
+        <tr><td>Kas keluar</td><td class="r num neg">({{ lr.kas_keluar|rupiah }})</td></tr>
+        <tr class="indent"><td class="muted">termasuk prive</td><td class="r num muted">{{ lr.per_kelompok.PRIVE|default:0|rupiah }}</td></tr>
+        <tr class="indent"><td class="muted">termasuk peralatan/angsuran pokok</td><td class="r num muted">{{ lr.per_kelompok.ASET_ANGSURAN|default:0|rupiah }}</td></tr>
+        <tr class="total"><td>Saldo kas akhir bulan</td><td class="r num">{{ saldo_akhir|rupiah }}</td></tr>
+      </table></div>
+    </div>
+    <div class="card">
+      <h2>Indikator</h2>
+      <div class="table-wrap"><table>
+        <tr><td>Margin laba bersih</td><td class="r num">{% if lr.margin_laba_bersih is not None %}{{ lr.margin_laba_bersih }}%{% else %}—{% endif %}</td></tr>
+        <tr><td>Prive terhadap laba bersih</td><td class="r num">{% if lr.rasio_prive is not None %}{{ lr.rasio_prive }}%{% else %}—{% endif %}</td></tr>
+        <tr><td>Hari ada catatan</td><td class="r num">{{ hari_mencatat }}</td></tr>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Tren 6 bulan</h2>
+  {% include "includes/tren.html" %}
+</div>
+{% endblock %}

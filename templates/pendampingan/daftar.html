@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load rupiah %}
+{% block title %}UMKM binaan{% endblock %}
+{% block content %}
+<div class="head"><h1>UMKM binaan</h1><span class="small muted">Kode pendamping Anda: <strong>{{ user.kode_pendamping }}</strong></span></div>
+<p class="muted small">Hanya UMKM yang memasukkan kode Anda dan memberi izin yang tampil di sini. Angka: {{ bulan|date:"F Y" }}.</p>
+{% if baris %}
+<div class="card table-wrap"><table>
+  <tr><th>Usaha</th><th class="r">Penjualan</th><th class="r">Laba bersih</th><th class="r">Hari catat</th><th>Quest</th><th></th></tr>
+  {% for b in baris %}
+  <tr>
+    <td><a href="{% url 'pendampingan:detail' b.usaha.pk %}">{{ b.usaha.nama }}</a><br><span class="small muted">{{ b.usaha.pemilik }} · {{ b.usaha.get_sektor_display }}</span></td>
+    <td class="r num">{{ b.lr.per_kelompok.PENJUALAN|default:0|rupiah }}</td>
+    <td class="r num {% if b.lr.laba_bersih < 0 %}neg{% endif %}">{{ b.lr.laba_bersih|rupiah }}</td>
+    <td class="r num">{{ b.hari }}</td>
+    <td class="small">Lv {{ b.level.nomor }} · {{ b.lulus }}/{{ b.total_modul }}</td>
+    <td>{% if b.peringatan %}<span class="badge neg">{{ b.peringatan }} perhatian</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}
+<div class="card"><p class="muted">Belum ada UMKM binaan. Bagikan kode <strong>{{ user.kode_pendamping }}</strong> kepada peserta; mereka memasukkannya di menu Pengaturan.</p></div>
+{% endif %}
+{% endblock %}

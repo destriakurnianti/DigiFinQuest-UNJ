@@ -1,0 +1,54 @@
+{% load static %}<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f5c4a">
+  <title>{% block title %}DigiFinQuest{% endblock %} · DigiFinQuest</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% with u=request.path %}
+<header class="topbar">
+  <div class="wrap">
+    <a class="logo" href="{% url 'landing' %}">DigiFin<span>Quest</span></a>
+    {% if user.is_authenticated %}
+      <nav class="topnav" aria-label="Navigasi utama">
+        {% if user.is_pendamping %}
+          <a href="{% url 'pendampingan:daftar' %}" class="{% if '/pendamping/' in u %}aktif{% endif %}">UMKM binaan</a>
+        {% else %}
+          <a href="{% url 'beranda' %}" class="{% if u == '/beranda/' %}aktif{% endif %}">Beranda</a>
+          <a href="{% url 'pembukuan:daftar' %}" class="{% if '/kas/' in u and 'laporan' not in u %}aktif{% endif %}">Catat Kas</a>
+          <a href="{% url 'pembukuan:laporan' %}" class="{% if 'laporan' in u %}aktif{% endif %}">Laporan</a>
+          <a href="{% url 'hpp:daftar' %}" class="{% if '/hpp/' in u %}aktif{% endif %}">HPP</a>
+        {% endif %}
+        <a href="{% url 'quest:peta' %}" class="{% if '/quest/' in u %}aktif{% endif %}">Quest</a>
+      </nav>
+      <div class="akun"><a href="{% url 'accounts:pengaturan' %}">{{ user.first_name|default:user.username }}</a></div>
+    {% else %}
+      <div class="akun"><a href="{% url 'login' %}">Masuk</a></div>
+    {% endif %}
+  </div>
+</header>
+
+<main class="wrap">
+  {% for m in messages %}<div class="msg {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="wrap">
+  DigiFinQuest — platform literasi &amp; pembukuan UMKM. <a href="{% url 'privasi' %}">Kebijakan privasi</a>
+</footer>
+
+{% if user.is_authenticated and not user.is_pendamping %}
+<nav class="bottomnav" aria-label="Navigasi bawah">
+  <a href="{% url 'beranda' %}" class="{% if u == '/beranda/' %}aktif{% endif %}"><span class="ik" aria-hidden="true">⌂</span>Beranda</a>
+  <a href="{% url 'pembukuan:daftar' %}" class="{% if '/kas/' in u and 'laporan' not in u %}aktif{% endif %}"><span class="ik" aria-hidden="true">±</span>Kas</a>
+  <a href="{% url 'pembukuan:laporan' %}" class="{% if 'laporan' in u %}aktif{% endif %}"><span class="ik" aria-hidden="true">▤</span>Laporan</a>
+  <a href="{% url 'hpp:daftar' %}" class="{% if '/hpp/' in u %}aktif{% endif %}"><span class="ik" aria-hidden="true">%</span>HPP</a>
+  <a href="{% url 'quest:peta' %}" class="{% if '/quest/' in u %}aktif{% endif %}"><span class="ik" aria-hidden="true">★</span>Quest</a>
+</nav>
+{% endif %}
+{% endwith %}
+</body>
+</html>

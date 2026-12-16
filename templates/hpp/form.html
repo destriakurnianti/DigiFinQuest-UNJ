@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{% if obj %}Ubah {{ obj.nama }}{% else %}Produk baru{% endif %}{% endblock %}
+{% block content %}
+<h1>{% if obj %}Ubah {{ obj.nama }}{% else %}Hitung HPP produk baru{% endif %}</h1>
+<form method="post">{% csrf_token %}
+  <div class="grid grid-2">
+    <div class="card">
+      <h2>Produk</h2>
+      {% include "includes/form.html" %}
+    </div>
+    <div class="card">
+      <h2>Biaya sekali produksi</h2>
+      <p class="small muted">Isi semua biaya untuk satu kali produksi (satu adonan, satu batch, satu potong kain, dst.). Jangan lupakan gas, kemasan, dan upah — termasuk upah Anda sendiri.</p>
+      {{ fset.management_form }}
+      {% if fset.non_form_errors %}<ul class="errorlist">{% for e in fset.non_form_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      {% for f in fset %}
+        <fieldset style="border:1px solid var(--line);border-radius:8px;padding:.6rem;margin:0 0 .6rem">
+          {% for h in f.hidden_fields %}{{ h }}{% endfor %}
+          <div class="field">{{ f.jenis }}{{ f.jenis.errors }}</div>
+          <div class="field"><input type="text" name="{{ f.nama.html_name }}" value="{{ f.nama.value|default:'' }}" placeholder="Nama biaya, mis. tepung 2 kg" aria-label="Nama biaya">{{ f.nama.errors }}</div>
+          <div class="field"><input type="number" inputmode="numeric" min="0" name="{{ f.biaya.html_name }}" value="{{ f.biaya.value|default:'' }}" placeholder="Biaya (Rp)" aria-label="Biaya dalam rupiah">{{ f.biaya.errors }}</div>
+          {% if f.instance.pk %}<label class="small" style="font-weight:400">{{ f.DELETE }} hapus baris ini</label>{% endif %}
+        </fieldset>
+      {% endfor %}
+      <p class="small muted">Butuh baris lebih? Simpan dulu, lalu ubah lagi — tiga baris kosong baru akan muncul.</p>
+    </div>
+  </div>
+  <div class="btn-row"><button class="btn">Simpan &amp; hitung</button><a class="btn sec" href="{% url 'hpp:daftar' %}">Batal</a></div>
+</form>
+{% endblock %}

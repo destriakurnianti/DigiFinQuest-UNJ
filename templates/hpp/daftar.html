@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load rupiah %}
+{% block title %}HPP & harga jual{% endblock %}
+{% block content %}
+<div class="head"><h1>HPP &amp; harga jual</h1><a class="btn" href="{% url 'hpp:baru' %}">+ Produk</a></div>
+<p class="muted">Harga pokok produksi (HPP) adalah biaya untuk membuat satu unit produk. Harga jual di bawah HPP berarti setiap penjualan merugi.</p>
+{% if produk %}
+<div class="card table-wrap"><table>
+  <tr><th>Produk</th><th class="r">HPP/unit</th><th class="r">Harga jual</th><th class="r">Margin</th></tr>
+  {% for p in produk %}
+  <tr>
+    <td><a href="{% url 'hpp:detail' p.pk %}">{{ p.nama }}</a></td>
+    <td class="r num">{{ p.hpp_per_unit|rupiah }}</td>
+    <td class="r num">{{ p.harga_jual|rupiah }}</td>
+    <td class="r num">{% if p.margin_persen_harga is not None %}<span class="{% if p.margin_persen_harga < 0 %}neg{% endif %}">{{ p.margin_persen_harga }}%</span>{% else %}—{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}
+<div class="card"><p class="muted">Belum ada produk. Tambahkan produk utama Anda dan rinci biaya sekali produksi.</p></div>
+{% endif %}
+{% endblock %}

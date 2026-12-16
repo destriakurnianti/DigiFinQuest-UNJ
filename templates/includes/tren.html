@@ -1,0 +1,13 @@
+{% load rupiah %}
+<div class="chart" role="img" aria-label="Pendapatan dan laba bersih 6 bulan terakhir">
+  {% for x in tren %}
+  <div class="row">
+    <span class="muted">{{ x.mulai|date:"M Y" }}</span>
+    <div class="bars" title="Pendapatan {{ x.pendapatan|rupiah }} · Laba bersih {{ x.laba_bersih|rupiah }}">
+      <span class="b pend" style="width: {{ x.pendapatan|persen_dari:maks_tren }}%"></span>
+      <span class="b laba {% if x.laba_bersih < 0 %}rugi{% endif %}" style="width: {{ x.laba_bersih|persen_dari:maks_tren }}%"></span>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<div class="legend"><span><i style="background:#7fb3a3"></i>Pendapatan</span><span><i style="background:var(--brand)"></i>Laba bersih</span><span><i style="background:var(--neg)"></i>Rugi</span></div>

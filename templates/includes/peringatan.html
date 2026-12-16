@@ -1,0 +1,5 @@
+{% if peringatan %}
+<div class="peringatan" role="note"><strong>Perlu perhatian</strong>
+  <ul>{% for p in peringatan %}<li>{{ p }}</li>{% endfor %}</ul>
+</div>
+{% endif %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ m.judul }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{% url 'quest:peta' %}">‹ Peta quest</a></p>
+<h1>{% if jenis == 'PRE' %}Tes awal literasi keuangan{% elif jenis == 'POST' %}Tes akhir literasi keuangan{% else %}{{ m.judul }}{% endif %}</h1>
+
+{% if jenis == 'LATIHAN' and m.materi %}
+<div class="card materi">{{ m.materi|linebreaks }}</div>
+{% elif jenis != 'LATIHAN' %}
+<p class="muted">Jawab sesuai pemahaman Anda saat ini; tidak ada pengaruh terhadap akses. Tes ini hanya bisa dikerjakan satu kali.</p>
+{% endif %}
+
+<form method="post" class="card">{% csrf_token %}
+  <h2>{% if jenis == 'LATIHAN' %}Uji pemahaman{% else %}Soal{% endif %}</h2>
+  {% for s in soal %}
+  <div class="soal">
+    <fieldset>
+      <legend>{{ forloop.counter }}. {{ s.teks }}</legend>
+      <div class="opsi">
+        {% for p in s.pilihan.all %}
+        <label><input type="radio" name="soal_{{ s.id }}" value="{{ p.id }}" required {% if p.id in dipilih %}checked{% endif %}> <span>{{ p.teks }}</span></label>
+        {% endfor %}
+      </div>
+    </fieldset>
+  </div>
+  {% endfor %}
+  <button class="btn" type="submit">Kirim jawaban</button>
+</form>
+{% endblock %}

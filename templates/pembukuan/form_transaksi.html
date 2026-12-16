@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{% if obj %}Ubah transaksi{% else %}Catat transaksi{% endif %}{% endblock %}
+{% block content %}
+<div class="auth card">
+  <h1>{% if obj %}Ubah transaksi{% elif arah == 'masuk' %}Uang masuk{% elif arah == 'keluar' %}Uang keluar{% else %}Catat transaksi{% endif %}</h1>
+  {% if arah == 'keluar' %}
+  <p class="small muted">Uang usaha yang dipakai untuk kebutuhan rumah tangga dicatat sebagai <strong>prive</strong>, bukan beban usaha.</p>
+  {% elif arah == 'masuk' %}
+  <p class="small muted">Pinjaman dan setoran modal bukan penjualan — pilih kategori “Modal masuk / terima pinjaman”.</p>
+  {% endif %}
+  <form method="post">{% csrf_token %}
+    {% include "includes/form.html" %}
+    <div class="btn-row">
+      <button class="btn" type="submit">Simpan</button>
+      {% if not obj %}<button class="btn sec" type="submit" name="lagi" value="1">Simpan &amp; catat lagi</button>{% endif %}
+      <a class="btn sec" href="{% url 'pembukuan:daftar' %}">Batal</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% load rupiah %}
+{% block title %}Catat kas{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>Catat kas</h1>
+  <div class="btn-row">
+    <a class="btn masuk" href="{% url 'pembukuan:tambah' %}?arah=masuk">+ Masuk</a>
+    <a class="btn keluar" href="{% url 'pembukuan:tambah' %}?arah=keluar">− Keluar</a>
+  </div>
+</div>
+
+<div class="head">
+  <a class="btn sec kecil" href="?bulan={{ bulan_sebelum }}" aria-label="Bulan sebelumnya">‹</a>
+  <strong>{{ bulan|date:"F Y" }}</strong>
+  <a class="btn sec kecil" href="?bulan={{ bulan_sesudah }}" aria-label="Bulan berikutnya">›</a>
+</div>
+
+<div class="grid grid-3">
+  <div class="card stat"><div class="label">Kas masuk</div><div class="nilai num pos">{{ lr.kas_masuk|rupiah }}</div></div>
+  <div class="card stat"><div class="label">Kas keluar</div><div class="nilai num neg">{{ lr.kas_keluar|rupiah }}</div></div>
+  <div class="card stat"><div class="label">Arus kas bersih</div><div class="nilai num {% if lr.arus_kas_bersih < 0 %}neg{% endif %}">{{ lr.arus_kas_bersih|rupiah }}</div>
+    <span class="small muted">Bukan laba. <a href="{% url 'pembukuan:laporan' %}?bulan={{ bulan_param }}">Lihat laba rugi</a></span></div>
+</div>
+
+<div class="card">
+  {% if transaksi %}
+  <ul class="trx">
+    {% for t in transaksi %}
+    <li>
+      <div class="ket">
+        <strong>{{ t.kategori.nama }}</strong>
+        <span class="small muted">{{ t.tanggal|date:"D, j M" }} · {{ t.get_metode_display }}{% if t.keterangan %} · {{ t.keterangan }}{% endif %}</span>
+        <div class="aksi">
+          <a href="{% url 'pembukuan:ubah' t.pk %}">Ubah</a>
+          <form method="post" action="{% url 'pembukuan:hapus' t.pk %}" onsubmit="return confirm('Hapus transaksi ini?')">{% csrf_token %}<button class="linkbtn">Hapus</button></form>
+        </div>
+      </div>
+      <div class="num {% if t.is_masuk %}pos{% else %}neg{% endif %}">{% if t.is_masuk %}+{% else %}−{% endif %}{{ t.jumlah|rupiah }}</div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">Belum ada transaksi pada bulan ini.</p>
+  {% endif %}
+</div>
+<p class="small"><a href="{% url 'pembukuan:ekspor' %}">Unduh semua transaksi (CSV, bisa dibuka di Excel)</a> · <a href="{% url 'pembukuan:kategori' %}">Kelola kategori</a></p>
+{% endblock %}

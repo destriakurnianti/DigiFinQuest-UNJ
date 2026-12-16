@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Quest literasi{% endblock %}
+{% block content %}
+<h1>Quest literasi keuangan</h1>
+
+<div class="card">
+  <div class="head" style="margin-bottom:.5rem"><strong>Level {{ r.level.nomor }} · {{ r.level.nama }}</strong><span class="num">{{ r.xp.total }} XP</span></div>
+  <div class="bar"><span style="width: {{ r.level.persen }}%"></span></div>
+  <p class="small muted" style="margin-top:.5rem">
+    {% if r.level.xp_berikut %}{{ r.level.xp_berikut }} XP untuk naik level. {% endif %}
+    XP dari modul: {{ r.xp.modul }} · dari kebiasaan mencatat: {{ r.xp.pencatatan }} · dari asesmen: {{ r.xp.asesmen }}
+  </p>
+</div>
+
+{% with a=r.asesmen %}
+{% if a.modul %}
+<div class="card">
+  <h2>Asesmen literasi</h2>
+  {% if a.boleh_pre %}<p><strong>Mulai di sini.</strong> Modul pertama terbuka setelah tes awal selesai.</p>{% endif %}
+  <p class="small muted">Tes awal dikerjakan sekali sebelum belajar; tes akhir terbuka setelah semua modul lulus. Hasilnya untuk mengukur kemajuan Anda.</p>
+  <div class="btn-row">
+    {% if a.pre %}<span class="badge">Tes awal: {{ a.pre.skor }}</span>{% elif a.boleh_pre %}<a class="btn" href="{% url 'quest:modul' a.modul.slug %}">Kerjakan tes awal</a>{% endif %}
+    {% if a.post %}<span class="badge accent">Tes akhir: {{ a.post.skor }}</span>{% elif a.boleh_post %}<a class="btn" href="{% url 'quest:modul' a.modul.slug %}">Kerjakan tes akhir</a>{% elif a.pre %}<span class="badge abu">Tes akhir terkunci</span>{% endif %}
+  </div>
+</div>
+{% endif %}
+{% endwith %}
+
+<div class="card">
+  <h2>Peta modul</h2>
+  <ol class="peta">
+    {% for s in r.modul %}
+    <li>
+      <span class="node {{ s.status }}" aria-hidden="true">{% if s.status == 'lulus' %}✓{% elif s.status == 'terkunci' %}🔒{% else %}{{ forloop.counter }}{% endif %}</span>
+      <div>
+        <strong>{{ s.modul.judul }}</strong><br>
+        <span class="small muted">{{ s.modul.ringkasan }}</span>
+      </div>
+      <div>
+        {% if s.status == 'terkunci' %}<span class="badge abu">Terkunci</span>
+        {% else %}<a class="btn kecil {% if s.status == 'lulus' %}sec{% endif %}" href="{% url 'quest:modul' s.modul.slug %}">{% if s.status == 'lulus' %}Ulangi{% else %}Mulai{% endif %}</a>{% endif %}
+        {% if s.skor_terbaik is not None %}<div class="small muted r">Terbaik {{ s.skor_terbaik }}</div>{% endif %}
+      </div>
+    </li>
+    {% empty %}<li class="muted">Belum ada modul. Admin perlu menjalankan perintah <code>muat_data_awal</code>.</li>
+    {% endfor %}
+  </ol>
+</div>
+
+<div class="card">
+  <h2>Lencana</h2>
+  <div class="lencana">
+    {% for l in r.lencana %}<div class="{% if l.dapat %}dapat{% endif %}"><strong>{{ l.nama }}</strong><br><span class="muted">{{ l.syarat }}</span></div>{% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% load rupiah %}
+<div class="table-wrap"><table>
+  <tbody>
+    <tr class="sub"><td>Penjualan</td><td class="r num">{{ lr.per_kelompok.PENJUALAN|default:0|rupiah }}</td></tr>
+    {% for nama, t in lr.rincian.PENJUALAN %}<tr class="indent"><td class="muted">{{ nama }}</td><td class="r num muted">{{ t|rupiah }}</td></tr>{% endfor %}
+    <tr><td>Bahan baku / barang dagangan (HPP)</td><td class="r num">({{ lr.per_kelompok.HPP|default:0|rupiah }})</td></tr>
+    {% for nama, t in lr.rincian.HPP %}<tr class="indent"><td class="muted">{{ nama }}</td><td class="r num muted">{{ t|rupiah }}</td></tr>{% endfor %}
+    <tr class="sub"><td>Laba kotor</td><td class="r num {% if lr.laba_kotor < 0 %}neg{% endif %}">{{ lr.laba_kotor|rupiah }}</td></tr>
+    <tr><td>Beban operasional</td><td class="r num">({{ lr.per_kelompok.BEBAN_OPERASIONAL|default:0|rupiah }})</td></tr>
+    {% for nama, t in lr.rincian.BEBAN_OPERASIONAL %}<tr class="indent"><td class="muted">{{ nama }}</td><td class="r num muted">{{ t|rupiah }}</td></tr>{% endfor %}
+    <tr class="sub"><td>Laba operasional</td><td class="r num {% if lr.laba_operasional < 0 %}neg{% endif %}">{{ lr.laba_operasional|rupiah }}</td></tr>
+    <tr><td>Pendapatan lain</td><td class="r num">{{ lr.per_kelompok.PENDAPATAN_LAIN|default:0|rupiah }}</td></tr>
+    <tr><td>Bunga &amp; biaya pinjaman</td><td class="r num">({{ lr.per_kelompok.BEBAN_BUNGA|default:0|rupiah }})</td></tr>
+    <tr class="total"><td>Laba bersih</td><td class="r num {% if lr.laba_bersih < 0 %}neg{% else %}pos{% endif %}">{{ lr.laba_bersih|rupiah }}</td></tr>
+  </tbody>
+</table></div>

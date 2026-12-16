@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% load rupiah %}
+{% block title %}{{ p.nama }}{% endblock %}
+{% block content %}
+<div class="head"><h1>{{ p.nama }}</h1>
+  <div class="btn-row"><a class="btn sec kecil" href="{% url 'hpp:ubah' p.pk %}">Ubah</a>
+  <form method="post" action="{% url 'hpp:hapus' p.pk %}" onsubmit="return confirm('Hapus produk ini?')">{% csrf_token %}<button class="btn bahaya kecil">Hapus</button></form></div>
+</div>
+
+<div class="grid grid-3">
+  <div class="card stat"><div class="label">HPP per {{ p.satuan }}</div><div class="nilai num">{{ p.hpp_per_unit|rupiah }}</div>
+    <span class="small muted">{{ p.total_biaya_produksi|rupiah }} ÷ {{ p.hasil_per_produksi }} {{ p.satuan }}</span></div>
+  <div class="card stat"><div class="label">Harga saran (markup {{ p.markup_persen }}%)</div><div class="nilai num">{{ p.harga_saran|rupiah }}</div>
+    <span class="small muted">Dibulatkan ke atas</span></div>
+  <div class="card stat"><div class="label">Harga jual saat ini</div><div class="nilai num">{{ p.harga_jual|rupiah }}</div>
+    {% if p.margin_persen_harga is not None %}<span class="small {% if p.margin_persen_harga < 0 %}neg{% else %}muted{% endif %}">Margin {{ p.margin_persen_harga }}% dari harga jual · {{ p.margin_kontribusi|rupiah }}/{{ p.satuan }}</span>{% endif %}</div>
+</div>
+
+{% if p.harga_jual and p.margin_kontribusi < 0 %}
+<div class="peringatan"><strong>Harga jual di bawah HPP.</strong> Setiap {{ p.satuan }} yang terjual merugi {{ p.margin_kontribusi|rupiah }}. Makin banyak terjual, makin besar ruginya.</div>
+{% endif %}
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Rincian biaya per produksi</h2>
+    <div class="table-wrap"><table>
+      {% for k in p.komponen.all %}<tr><td>{{ k.nama }} <span class="badge abu">{{ k.get_jenis_display }}</span></td><td class="r num">{{ k.biaya|rupiah }}</td></tr>{% empty %}<tr><td class="muted">Belum ada komponen biaya.</td></tr>{% endfor %}
+      <tr class="total"><td>Total</td><td class="r num">{{ p.total_biaya_produksi|rupiah }}</td></tr>
+    </table></div>
+  </div>
+  <div class="card">
+    <h2>Titik impas (BEP)</h2>
+    {% if p.titik_impas_unit %}
+      <p>Dengan biaya tetap {{ p.biaya_tetap_bulanan|rupiah }}/bulan, Anda perlu menjual minimal
+      <strong>{{ p.titik_impas_unit }} {{ p.satuan }}</strong> per bulan (± {% widthratio p.titik_impas_unit 26 1 %} per hari kerja) agar tidak rugi.</p>
+    {% elif not p.biaya_tetap_bulanan %}
+      <p class="muted">Isi “biaya tetap bulanan” (sewa, gaji tetap, dll.) pada form untuk menghitung titik impas.</p>
+    {% else %}
+      <p class="muted">Titik impas tidak dapat dihitung: isi harga jual yang lebih tinggi dari HPP.</p>
+    {% endif %}
+    <p class="small muted">Markup ≠ margin. Markup 40% di atas HPP setara margin ±28,6% dari harga jual.</p>
+  </div>
+</div>
+{% endblock %}

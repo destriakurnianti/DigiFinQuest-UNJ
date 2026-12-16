@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Pengaturan{% endblock %}
+{% block content %}
+<h1>Pengaturan</h1>
+<div class="card">
+  <h2>Akun</h2>
+  <p>{{ user.get_full_name|default:user.username }} · <span class="badge">{{ user.get_peran_display }}</span></p>
+  {% if user.is_pendamping %}
+    <p>Kode pendamping Anda: <strong class="num" style="font-size:1.2rem;letter-spacing:2px">{{ user.kode_pendamping }}</strong><br>
+    <span class="small muted">Bagikan kode ini kepada UMKM binaan agar mereka dapat menghubungkan akunnya.</span></p>
+  {% endif %}
+  <div class="btn-row">
+    {% if usaha %}<a class="btn sec kecil" href="{% url 'accounts:profil_usaha' %}">Ubah profil usaha</a>
+    <a class="btn sec kecil" href="{% url 'pembukuan:kategori' %}">Kelola kategori</a>{% endif %}
+    <a class="btn sec kecil" href="{% url 'accounts:ganti_sandi' %}">Ganti kata sandi</a>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn sec kecil" type="submit">Keluar</button></form>
+  </div>
+</div>
+
+{% if usaha %}
+<div class="card">
+  <h2>Pendamping</h2>
+  {% if usaha.pendamping %}
+    <p>Terhubung dengan <strong>{{ usaha.pendamping }}</strong>. Pendamping dapat melihat ringkasan keuangan dan progres quest Anda (bukan rincian tiap transaksi).</p>
+    <form method="post" action="{% url 'accounts:putus_pendamping' %}">{% csrf_token %}<button class="btn bahaya kecil">Cabut akses pendamping</button></form>
+  {% else %}
+    <form method="post">{% csrf_token %}
+      {% include "includes/form.html" with form=form_pendamping %}
+      <button class="btn" name="hubungkan" value="1">Hubungkan</button>
+    </form>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Privasi &amp; data</h2>
+  <form method="post">{% csrf_token %}
+    {% include "includes/form.html" with form=form_riset %}
+    <button class="btn sec kecil" name="riset" value="1">Simpan preferensi</button>
+  </form>
+  <hr style="border:0;border-top:1px solid var(--line);margin:1rem 0">
+  <div class="btn-row">
+    <a class="btn sec kecil" href="{% url 'accounts:unduh_data' %}">Unduh semua data saya (JSON)</a>
+    {% if usaha %}<a class="btn sec kecil" href="{% url 'pembukuan:ekspor' %}">Unduh transaksi (CSV/Excel)</a>{% endif %}
+    <a class="btn bahaya kecil" href="{% url 'accounts:hapus_akun' %}">Hapus akun</a>
+  </div>
+</div>
+{% endblock %}

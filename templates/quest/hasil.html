@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Hasil {{ p.modul.judul }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{% url 'quest:peta' %}">‹ Peta quest</a></p>
+<div class="card">
+  <h1>{% if p.jenis == 'PRE' %}Hasil tes awal{% elif p.jenis == 'POST' %}Hasil tes akhir{% else %}{{ p.modul.judul }}{% endif %}</h1>
+  <p style="font-size:2rem;font-weight:700;margin:.25rem 0" class="num">{{ p.skor }}<span class="muted" style="font-size:1rem">/100</span></p>
+  <p>{{ p.benar }} dari {{ p.total }} benar.
+  {% if p.jenis == 'LATIHAN' %}
+    {% if p.lulus %}<span class="badge">Lulus · +{{ p.modul.xp }} XP</span>{% else %}<span class="badge neg">Belum lulus — butuh {{ p.modul.nilai_lulus }}</span>{% endif %}
+  {% endif %}</p>
+  <div class="btn-row">
+    <a class="btn" href="{% url 'quest:peta' %}">Kembali ke peta</a>
+    {% if p.jenis == 'LATIHAN' and not p.lulus %}<a class="btn sec" href="{% url 'quest:modul' p.modul.slug %}">Coba lagi</a>{% endif %}
+  </div>
+</div>
+
+{% if tampilkan_kunci %}
+<div class="card">
+  <h2>Pembahasan</h2>
+  {% for j in jawaban %}
+  <div class="soal {% if j.pilihan.benar %}jawab-benar{% else %}jawab-salah{% endif %}">
+    <p><strong>{{ forloop.counter }}. {{ j.soal.teks }}</strong></p>
+    <p class="small">Jawaban Anda: {{ j.pilihan.teks }} {% if j.pilihan.benar %}<span class="pos">✓</span>{% else %}<span class="neg">✗</span>{% endif %}</p>
+    {% if not j.pilihan.benar %}{% for pl in j.soal.pilihan.all %}{% if pl.benar %}<p class="small">Jawaban tepat: {{ pl.teks }}</p>{% endif %}{% endfor %}{% endif %}
+    {% if j.soal.penjelasan %}<p class="small muted">{{ j.soal.penjelasan }}</p>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Kategori{% endblock %}
+{% block content %}
+<h1>Kategori transaksi</h1>
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Tambah kategori sendiri</h2>
+    <p class="small muted">Pilih kelompok dengan cermat: kelompok menentukan apakah transaksi masuk ke laba rugi.</p>
+    <form method="post">{% csrf_token %}{% include "includes/form.html" %}<button class="btn">Tambah</button></form>
+  </div>
+  <div class="card">
+    <h2>Daftar kategori</h2>
+    <div class="table-wrap"><table>
+      <tr><th>Nama</th><th>Kelompok</th></tr>
+      {% for k in kategori %}<tr><td>{{ k.nama }}{% if k.usaha_id %} <span class="badge accent">milik Anda</span>{% endif %}</td><td class="small">{{ k.get_kelompok_display }}</td></tr>{% endfor %}
+    </table></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Hapus akun{% endblock %}
+{% block content %}
+<div class="auth card">
+  <h1>Hapus akun</h1>
+  <p>Seluruh data Anda — profil usaha, transaksi, perhitungan HPP, hasil quest — akan dihapus permanen dan tidak dapat dipulihkan.
+  Pertimbangkan untuk <a href="{% url 'accounts:unduh_data' %}">mengunduh data Anda</a> terlebih dahulu.</p>
+  <form method="post">{% csrf_token %}
+    {% include "includes/form.html" %}
+    <button class="btn bahaya" type="submit">Hapus akun saya secara permanen</button>
+  </form>
+</div>
+{% endblock %}

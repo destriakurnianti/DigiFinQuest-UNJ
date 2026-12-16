@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Selamat datang{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Kelola uang usaha dengan rapi, belajar sambil naik level.</h1>
+  <p class="muted">DigiFinQuest membantu pelaku UMKM mencatat kas harian, memisahkan uang usaha dan pribadi,
+  menghitung HPP dan harga jual, serta meningkatkan literasi keuangan melalui misi belajar bertahap.</p>
+  <div class="btn-row">
+    <a class="btn" href="{% url 'accounts:registrasi' %}">Daftar gratis</a>
+    <a class="btn sec" href="{% url 'login' %}">Saya sudah punya akun</a>
+  </div>
+</section>
+<div class="fitur">
+  <div class="card"><h3>Catat kas</h3><p class="muted small">Pemasukan dan pengeluaran dalam hitungan detik, dengan kategori yang memisahkan laba dari modal, pinjaman, dan prive.</p></div>
+  <div class="card"><h3>Hitung HPP</h3><p class="muted small">Rinci bahan, kemasan, tenaga kerja, dan overhead; dapatkan harga saran, margin, dan titik impas.</p></div>
+  <div class="card"><h3>Quest literasi</h3><p class="muted small">Modul singkat berjenjang dengan kuis, XP, level, dan lencana yang juga menghargai kebiasaan mencatat.</p></div>
+</div>
+{% endblock %}

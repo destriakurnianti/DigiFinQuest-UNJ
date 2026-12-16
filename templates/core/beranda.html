@@ -1,0 +1,49 @@
+{% extends "base.html" %}{% load rupiah %}
+{% block title %}Beranda{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>{{ usaha.nama }}</h1><span class="muted small">{{ lr.mulai|date:"F Y" }}</span></div>
+  <div class="btn-row">
+    <a class="btn masuk" href="{% url 'pembukuan:tambah' %}?arah=masuk">+ Uang masuk</a>
+    <a class="btn keluar" href="{% url 'pembukuan:tambah' %}?arah=keluar">− Uang keluar</a>
+  </div>
+</div>
+
+{% include "includes/peringatan.html" %}
+
+<div class="grid grid-3">
+  <div class="card stat"><div class="label">Saldo kas usaha</div><div class="nilai num {% if saldo < 0 %}neg{% endif %}">{{ saldo|rupiah }}</div>
+    {% if saldo < 0 %}<span class="small neg">Saldo negatif: ada transaksi yang belum tercatat atau saldo awal belum diisi.</span>{% endif %}</div>
+  <div class="card stat"><div class="label">Penjualan bulan ini</div><div class="nilai num">{{ lr.per_kelompok.PENJUALAN|default:0|rupiah }}</div></div>
+  <div class="card stat"><div class="label">Laba bersih bulan ini</div><div class="nilai num {% if lr.laba_bersih < 0 %}neg{% else %}pos{% endif %}">{{ lr.laba_bersih|rupiah }}</div>
+    {% if lr.margin_laba_bersih is not None %}<span class="small muted">Margin {{ lr.margin_laba_bersih }}% dari penjualan</span>{% endif %}</div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Kebiasaan mencatat</h2>
+    <p><strong>{{ hari_mencatat }}</strong> dari {{ hari_berjalan }} hari bulan ini ada catatan.</p>
+    <div class="bar"><span style="width: {% widthratio hari_mencatat hari_berjalan 100 %}%"></span></div>
+    <p class="small muted" style="margin-top:.5rem">Catat setiap hari ada transaksi, sekecil apa pun. Kebiasaan ini juga menambah XP Anda.</p>
+  </div>
+  <div class="card">
+    <h2>Quest</h2>
+    <p>Level {{ r.level.nomor }} · <strong>{{ r.level.nama }}</strong> · {{ r.xp.total }} XP</p>
+    <div class="bar"><span style="width: {{ r.level.persen }}%"></span></div>
+    <p class="small muted" style="margin-top:.5rem">{{ r.lulus }} dari {{ r.modul|length }} modul lulus.
+      {% if r.asesmen.boleh_pre and r.asesmen.modul %}<a href="{% url 'quest:modul' r.asesmen.modul.slug %}">Mulai dengan tes awal</a>{% else %}<a href="{% url 'quest:peta' %}">Lanjutkan quest</a>{% endif %}</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="head"><h2 style="margin:0">Transaksi terakhir</h2><a href="{% url 'pembukuan:daftar' %}" class="small">Lihat semua</a></div>
+  {% if terakhir %}
+  <ul class="trx">
+    {% for t in terakhir %}
+    <li><div class="ket"><strong>{{ t.kategori.nama }}</strong><span class="small muted">{{ t.tanggal|date:"j M" }}{% if t.keterangan %} · {{ t.keterangan }}{% endif %}</span></div>
+      <div class="num {% if t.is_masuk %}pos{% else %}neg{% endif %}">{% if t.is_masuk %}+{% else %}−{% endif %}{{ t.jumlah|rupiah }}</div></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">Belum ada transaksi. Mulai dengan mencatat penjualan hari ini.</p>{% endif %}
+</div>
+{% endblock %}

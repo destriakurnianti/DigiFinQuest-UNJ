@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% load rupiah %}
+{% block title %}{{ usaha.nama }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{% url 'pendampingan:daftar' %}">‹ UMKM binaan</a></p>
+<div class="head"><div><h1>{{ usaha.nama }}</h1><span class="small muted">{{ usaha.pemilik }} · {{ usaha.get_sektor_display }}{% if usaha.kota %} · {{ usaha.kota }}{% endif %}</span></div></div>
+
+{% include "includes/peringatan.html" %}
+
+<div class="grid grid-3">
+  <div class="card stat"><div class="label">Saldo kas</div><div class="nilai num">{{ saldo|rupiah }}</div></div>
+  <div class="card stat"><div class="label">Laba bersih {{ lr.mulai|date:"M" }}</div><div class="nilai num {% if lr.laba_bersih < 0 %}neg{% endif %}">{{ lr.laba_bersih|rupiah }}</div></div>
+  <div class="card stat"><div class="label">Quest</div><div class="nilai">Lv {{ r.level.nomor }}</div><span class="small muted">{{ r.lulus }}/{{ r.modul|length }} modul · pre {{ r.asesmen.pre.skor|default:"—" }} · post {{ r.asesmen.post.skor|default:"—" }}</span></div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card"><h2>Laba rugi {{ lr.mulai|date:"F Y" }}</h2>{% include "includes/laba_rugi.html" %}</div>
+  <div class="card"><h2>Tren 6 bulan</h2>{% include "includes/tren.html" %}</div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h2>Tambah catatan pendampingan</h2>
+    <form method="post">{% csrf_token %}{% include "includes/form.html" %}<button class="btn">Simpan catatan</button></form>
+  </div>
+  <div class="card">
+    <h2>Riwayat catatan</h2>
+    {% for c in catatan %}
+      <div style="border-bottom:1px solid var(--line);padding:.5rem 0">
+        <strong class="small">{{ c.tanggal|date:"j M Y" }}</strong> <span class="small muted">oleh {{ c.pendamping|default:"—" }}</span>
+        <p style="margin:.25rem 0">{{ c.temuan|linebreaksbr }}</p>
+        {% if c.saran %}<p class="small muted" style="margin:0">Saran: {{ c.saran|linebreaksbr }}</p>{% endif %}
+      </div>
+    {% empty %}<p class="muted">Belum ada catatan.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}
