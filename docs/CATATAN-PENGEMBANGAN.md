@@ -10,7 +10,7 @@ Dokumen ini mencatat keputusan desain beserta kelemahannya, supaya tidak tampil 
 
 ## 2. Risiko untuk penggunaan penelitian
 
-- **Instrumen asesmen belum divalidasi.** Dua belas butir di `core/data_awal.py` adalah draf. Sebelum dipakai mengumpulkan data penelitian, butir perlu uji validitas isi oleh pakar, uji coba, analisis butir, dan uji reliabilitas, serta diselaraskan dengan kerangka literasi keuangan yang dirujuk dalam proposal.
+- **Instrumen asesmen belum divalidasi** (lihat `docs/KISI-KISI-ASESMEN.md`). Dua belas butir di `core/data_awal.py` adalah draf. Sebelum dipakai mengumpulkan data penelitian, butir perlu uji validitas isi oleh pakar, uji coba, analisis butir, dan uji reliabilitas, serta diselaraskan dengan kerangka literasi keuangan yang dirujuk dalam proposal.
 - **Efek pengujian ulang.** Pre-test dan post-test memakai butir yang sama. Kunci jawaban asesmen tidak ditampilkan, tetapi peserta tetap bisa mengingat soalnya. Pertimbangkan dua bentuk paralel yang setara.
 - **Tanpa kelompok pembanding,** peningkatan skor pre→post tidak bisa diatribusikan ke platform. Desain kuasi-eksperimen dengan kelompok kontrol (misalnya pelatihan konvensional) akan jauh lebih kuat untuk publikasi.
 - **Data perilaku bisa bias.** XP pencatatan dapat mendorong transaksi fiktif. Batas XP mengurangi insentif tersebut, tetapi tidak menghilangkannya. Jumlah hari mencatat lebih tepat dibaca sebagai proksi keterlibatan, bukan akurasi pembukuan.

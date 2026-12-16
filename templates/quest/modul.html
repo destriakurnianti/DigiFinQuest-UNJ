@@ -17,7 +17,7 @@
     <fieldset>
       <legend>{{ forloop.counter }}. {{ s.teks }}</legend>
       <div class="opsi">
-        {% for p in s.pilihan.all %}
+        {% for p in s.opsi %}
         <label><input type="radio" name="soal_{{ s.id }}" value="{{ p.id }}" required {% if p.id in dipilih %}checked{% endif %}> <span>{{ p.teks }}</span></label>
         {% endfor %}
       </div>

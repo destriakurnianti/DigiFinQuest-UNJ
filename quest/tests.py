@@ -79,3 +79,23 @@ class QuestTest(TestCase):
         self.assertEqual(progres.level(0)["nama"], "Pemula")
         self.assertEqual(progres.level(150)["nomor"], 2)
         self.assertIsNone(progres.level(99999)["xp_berikut"])
+
+
+class UrutanPilihanTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("muat_data_awal", verbosity=0)
+
+    def test_acak_per_peserta_tetapi_stabil(self):
+        from .views import urutan_acak
+
+        soal = Modul.objects.get(slug=progres.SLUG_ASESMEN).soal.all()
+        urut = lambda uid: [[p.pk for p in urutan_acak(uid, s.pilihan.all())] for s in soal]
+        self.assertEqual(urut(1), urut(1))
+        self.assertNotEqual(urut(1), urut(2))
+        # Posisi kunci tersebar, tidak lagi menumpuk di A/B
+        posisi = set()
+        for uid in range(1, 6):
+            for s in soal:
+                posisi.add([p.benar for p in urutan_acak(uid, s.pilihan.all())].index(True))
+        self.assertEqual(posisi, {0, 1, 2, 3})

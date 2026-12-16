@@ -1,3 +1,5 @@
+import hashlib
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
@@ -6,6 +8,14 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from . import progres
 from .models import Jawaban, Modul, Percobaan
+
+
+def urutan_acak(user_id, pilihan):
+    """
+    Urutan pilihan diacak per peserta agar posisi kunci jawaban tidak bisa ditebak,
+    tetapi stabil (deterministik) untuk peserta yang sama saat halaman dimuat ulang.
+    """
+    return sorted(pilihan, key=lambda p: hashlib.sha256(f"{user_id}:{p.pk}".encode()).hexdigest())
 
 
 @login_required
@@ -33,6 +43,8 @@ def modul(request, slug):
     m = get_object_or_404(Modul, slug=slug, aktif=True)
     jenis = _jenis_percobaan(request.user, m)
     soal = list(m.soal.prefetch_related("pilihan"))
+    for s in soal:
+        s.opsi = urutan_acak(request.user.pk, s.pilihan.all())
 
     if request.method == "POST":
         jawaban = {}
